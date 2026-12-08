@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy birthday to you — For Bim</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Elegant Italic Editorial Serif & Script Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&display=swap" rel="stylesheet">
+    <!-- Celebratory Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --cream-bg: #F6EFE4;
+            --cream-sheet: #FAF7F2;
+            --butter-note: #FBF4E4;
+            --sage-cassette: #C5CCB8;
+            --olive-btn: #2A3327;
+            --ink-dark: #2A2521;
+            --ink-muted: #766D63;
+            --blush-pill: #F4C7D0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--cream-bg);
+            color: var(--ink-dark);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            min-height: 100dvh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .font-editorial-display {
+            font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+        }
+
+        .font-editorial-body {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        .font-script {
+            font-family: 'Pinyon Script', cursive;
+            font-style: normal;
+        }
+
+        /* ================= SUNLIT FLORAL ROOM BACKDROP ================= */
+        .sunlit-room-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            background-color: #EFE4D6;
+        }
+
+        .sunlit-room-backdrop img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: blur(5px) brightness(1.05) saturate(0.92);
+            transform: scale(1.05);
+            opacity: 0.78;
+        }
+
+        .sunlit-room-overlay {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 18% 15%, rgba(255, 250, 240, 0.86) 0%, rgba(247, 234, 224, 0.42) 48%, rgba(235, 216, 204, 0.56) 100%),
+                linear-gradient(180deg, rgba(250, 243, 234, 0.35) 0%, rgba(244, 228, 220, 0.48) 100%);
+        }
+
+        .paper-grain {
+            background-image: radial-gradient(rgba(44, 41, 37, 0.025) 1px, transparent 0);
+            background-size: 18px 18px;
+        }
+
+        /* ================= 1. OPENING ENVELOPE SCREEN ================= */
+        #envelopeScreen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(250, 245, 236, 0.93) 0%, rgba(243, 233, 220, 0.97) 100%);
+            backdrop-filter: blur(8px);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 1.1s ease, visibility 1.1s ease;
+        }
+
+        #envelopeScreen.hidden-screen {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            cursor: pointer;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 20px 32px rgba(74, 58, 42, 0.14));
+        }
+
+        .envelope-wrapper:hover {
+            transform: translateY(-6px) scale(1.03);
+        }
+
+        .envelope-wrapper:active {
+            transform: scale(0.97);
+        }
+
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .envelope-wrapper.opening .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        @keyframes pulsePrompt {
+            0%, 100% { opacity: 0.75; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(-2px); }
+        }
+
+        .tap-prompt {
+            animation: pulsePrompt 2.6s ease-in-out infinite;
+        }
+
+        /* Watercolor Floral Bloom Canvas */
+        #bloomCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 60;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.05s ease;
+        }
+
+        #bloomCanvas.active {
+            opacity: 1;
+        }
+
+        /* ================= 2. CENTERED EDITORIAL COLUMN VIEW ================= */
+        #mainView {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #mainView.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .central-editorial-column {
+            background-color: var(--cream-sheet);
+            box-shadow:
+                0 0 60px rgba(76, 60, 44, 0.12),
+                0 12px 32px rgba(76, 60, 44, 0.08);
+            border-left: 1px solid rgba(255, 255, 255, 0.85);
+            border-right: 1px solid rgba(255, 255, 255, 0.85);
+        }
+
+        /* Vintage Cassette Reel Rotation */
+        @keyframes spinReel {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .reel-gear {
+            transform-origin: center;
+            animation: spinReel 4.4s linear infinite;
+            animation-play-state: paused;
+        }
+
+        .cassette-playing .reel-gear {
+            animation-play-state: running;
+        }
+
+        .cassette-shell {
+            filter: drop-shadow(0 18px 28px rgba(58, 52, 42, 0.16));
+            transition: transform 0.3s ease;
+        }
+
+        /* Warm Butter-Cream Liner Note Paper (#FBF4E4) */
+        .liner-note-paper {
+            background-color: var(--butter-note);
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 29px,
+                rgba(148, 132, 106, 0.16) 30px
+            );
+            box-shadow: 0 10px 24px rgba(66, 54, 38, 0.06);
+            border: 1px solid rgba(212, 196, 168, 0.45);
+        }
+
+        /* Editorial Timeline & Option Cards */
+        .plan-card {
+            background-color: #F6EFE3;
+            border: 1px solid rgba(196, 181, 156, 0.55);
+            box-shadow: 0 8px 20px rgba(66, 54, 38, 0.04);
+        }
+
+        .option-pill {
+            background-color: #FAF7F2;
+            border: 1px solid #D9CCB7;
+            transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .option-pill:hover {
+            border-color: #9A8B75;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(66, 54, 38, 0.07);
+        }
+
+        .option-pill.selected {
+            background-color: #2A3327;
+            color: #FAF7F2;
+            border-color: #2A3327;
+            box-shadow: 0 8px 18px rgba(42, 51, 39, 0.22);
+        }
+
+        .option-pill.selected .opt-sub {
+            color: #D7DEC9;
+        }
+
+        /* Slide-Up Dark Drawer triggered by bottom-left pill */
+        #heartDrawer {
+            position: fixed;
+            bottom: 72px;
+            left: 20px;
+            width: min(350px, calc(100vw - 40px));
+            max-height: calc(100dvh - 104px);
+            overflow-y: auto;
+            background-color: #21171B;
+            color: #F6EFE6;
+            border-radius: 22px;
+            box-shadow: 0 24px 48px rgba(24, 14, 18, 0.36);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 45;
+            transform: translateY(18px) scale(0.96);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #heartDrawer.open {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Waveform bars animation */
+        @keyframes waveBounce {
+            0%, 100% { transform: scaleY(0.32); }
+            50% { transform: scaleY(1); }
+        }
+        .wave-bar {
+            transform-origin: center;
+            transition: transform 0.2s ease;
+        }
+        .music-playing .wave-bar {
+            animation: waveBounce 0.72s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="selection:bg-[#F4C7D0] selection:text-[#2A2521]">
+
+    <!-- Custom MP3 Audio Element (Drop nhac.mp3 in the same folder!) -->
+    <audio id="bg-music" src="nhac.mp3" loop preload="auto"></audio>
+
+    <!-- SUNLIT SOFT-FOCUS VINTAGE FLORAL ROOM BACKDROP -->
+    <div class="sunlit-room-backdrop" aria-hidden="true">
+        <img
+            src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1920&q=85"
+            alt=""
+            onerror="this.src='https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1920&q=85'"
+        />
+        <div class="sunlit-room-overlay"></div>
+    </div>
+
+    <!-- BLOOMING WATERCOLOR FLORAL TRANSITION CANVAS -->
+    <canvas id="bloomCanvas"></canvas>
+
+    <!-- ==================== 1. OPENING ENVELOPE SCREEN ==================== -->
+    <section id="envelopeScreen" class="paper-grain" aria-label="Opening Envelope">
+        <div id="envelopeTrigger" class="envelope-wrapper flex flex-col items-center" onclick="triggerBloomTransition()">
+            <!-- Delicate Botanical Embroidered Envelope SVG -->
+            <svg width="218" height="154" viewBox="0 0 210 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="6" y="10" width="198" height="128" rx="8" fill="#EFE5D4" stroke="#D5C6AE" stroke-width="1.5"/>
+                <rect x="12" y="16" width="186" height="116" rx="5" stroke="#E2D5C0" stroke-width="1" stroke-dasharray="3 3"/>
+
+                <path d="M8 136L86 78C98 69 112 69 124 78L202 136" fill="#E9DEC9" stroke="#D4C4AA" stroke-width="1.3"/>
+                <path d="M8 12L82 76L8 136V12Z" fill="#ECE1CE" stroke="#D4C4AA" stroke-width="1.2"/>
+                <path d="M202 12L128 76L202 136V12Z" fill="#ECE1CE" stroke="#D4C4AA" stroke-width="1.2"/>
+
+                <g class="envelope-flap">
+                    <path d="M8 12L105 88L202 12H8Z" fill="#F4ECE0" stroke="#D2C2A8" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M105 68C105 55 103 42 105 26" stroke="#6E8563" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M104 58C96 51 89 44 84 35" stroke="#6E8563" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M105 55C113 48 120 42 126 34" stroke="#6E8563" stroke-width="1.4" stroke-linecap="round"/>
+                    <path d="M104 46C99 41 95 36 93 30" stroke="#7E9672" stroke-width="1.2" stroke-linecap="round"/>
+                    <path d="M105 44C110 39 114 35 117 29" stroke="#7E9672" stroke-width="1.2" stroke-linecap="round"/>
+
+                    <ellipse cx="95" cy="52" rx="4.5" ry="2" transform="rotate(-32 95 52)" fill="#7E9672"/>
+                    <ellipse cx="115" cy="50" rx="4.5" ry="2" transform="rotate(32 115 50)" fill="#7E9672"/>
+                    <ellipse cx="98" cy="39" rx="4" ry="1.8" transform="rotate(-40 98 39)" fill="#8FA682"/>
+                    <ellipse cx="112" cy="38" rx="4" ry="1.8" transform="rotate(40 112 38)" fill="#8FA682"/>
+
+                    <circle cx="105" cy="24" r="5.5" fill="#E396A6"/>
+                    <circle cx="105" cy="24" r="2.6" fill="#C96A7E"/>
+                    <circle cx="83" cy="34" r="4.5" fill="#ECA8B5"/>
+                    <circle cx="83" cy="34" r="1.8" fill="#F6D58E"/>
+                    <circle cx="127" cy="33" r="4.5" fill="#E29578"/>
+                    <circle cx="127" cy="33" r="1.8" fill="#F6D58E"/>
+                    <circle cx="93" cy="29" r="3" fill="#D5A6BD"/>
+                    <circle cx="117" cy="28" r="3" fill="#F2C6CE"/>
+
+                    <!-- Dusty-Rose / Plum Wax Seal -->
+                    <circle cx="105" cy="76" r="11.5" fill="#A57B8E" stroke="#8A6174" stroke-width="1.5"/>
+                    <circle cx="105" cy="76" r="7.8" fill="#BA8FA2" stroke="#997082" stroke-width="1"/>
+                    <circle cx="105" cy="76" r="1.8" fill="#F6ECF0"/>
+                    <circle cx="105" cy="73" r="1.2" fill="#F6ECF0"/>
+                    <circle cx="105" cy="79" r="1.2" fill="#F6ECF0"/>
+                    <circle cx="102" cy="76" r="1.2" fill="#F6ECF0"/>
+                    <circle cx="108" cy="76" r="1.2" fill="#F6ECF0"/>
+                </g>
+            </svg>
+
+            <p class="tap-prompt font-editorial-body italic text-[24px] text-[#8E6166] mt-5 tracking-wide select-none">
+                Tap to open
+            </p>
+        </div>
+    </section>
+
+    <!-- ==================== 2. CENTERED EDITORIAL CARD COLUMN ==================== -->
+    <main id="mainView" class="relative z-10 min-h-dvh flex justify-center px-0 sm:px-4">
+        
+        <!-- Centered Ivory Vertical Sheet -->
+        <div class="central-editorial-column paper-grain w-full max-w-[560px] min-h-dvh px-5 sm:px-11 pt-9 sm:pt-11 pb-28 flex flex-col justify-between">
+            
+            <div>
+                <!-- Top Editorial Eyebrow & Italic Serif Display Title -->
+                <header class="text-left mb-7">
+                    <div class="font-editorial-body not-italic text-[11px] font-semibold tracking-[0.22em] uppercase text-[#8A8074] mb-1.5">
+                        <span id="headerSubtitle" contenteditable="true" title="Click to edit subtitle" class="focus:outline-none border-b border-transparent hover:border-[#C5B9A6] cursor-text">FOR BIM · FROM YOUR BIG FAN</span>
+                    </div>
+                    <h1 class="font-editorial-display italic text-[38px] sm:text-[46px] font-medium text-[#24201C] tracking-tight leading-[1.08]">
+                        Happy birthday to you
+                    </h1>
+                </header>
+
+                <!-- Centered Sage-Green Vintage Pressed-Flower Cassette Tape -->
+                <section class="flex flex-col items-center mb-8">
+                    <div id="cassetteContainer" class="cassette-shell w-full max-w-[440px] relative">
+                        <svg viewBox="0 0 460 292" class="w-full h-auto select-none" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Outer Cassette Body (Sage Green #C5CCB8) -->
+                            <rect x="8" y="8" width="444" height="276" rx="22" fill="#C5CCB8" stroke="#A6B096" stroke-width="2"/>
+                            <rect x="16" y="16" width="428" height="260" rx="17" stroke="#DCE2D2" stroke-width="1.5"/>
+
+                            <!-- Corner Metallic Screws -->
+                            <g fill="#8B9681" stroke="#697360" stroke-width="1">
+                                <circle cx="28" cy="28" r="5.5"/>
+                                <path d="M25.5 28H30.5M28 25.5V30.5" stroke="#485042" stroke-width="1.2"/>
+                                <circle cx="432" cy="28" r="5.5"/>
+                                <path d="M429.5 28H434.5M432 25.5V30.5" stroke="#485042" stroke-width="1.2"/>
+                                <circle cx="28" cy="264" r="5.5"/>
+                                <path d="M25.5 264H30.5M28 261.5V266.5" stroke="#485042" stroke-width="1.2"/>
+                                <circle cx="432" cy="264" r="5.5"/>
+                                <path d="M429.5 264H434.5M432 261.5V266.5" stroke="#485042" stroke-width="1.2"/>
+                            </g>
+
+                            <!-- Cream Paper Cassette Label -->
+                            <rect x="38" y="34" width="384" height="176" rx="12" fill="#F8F4EC" stroke="#D8CEBE" stroke-width="1.5"/>
+                            <!-- Subtle Horizontal Ruled Lines on Label -->
+                            <line x1="46" y1="86" x2="414" y2="86" stroke="#EAE1D2" stroke-width="0.9"/>
+                            <line x1="46" y1="186" x2="414" y2="186" stroke="#EAE1D2" stroke-width="0.9"/>
+
+                            <!-- Top Label Banner (Clean Corners — No Side A / Side B) -->
+                            <path d="M39 46C39 39.9 43.9 35 50 35H410C416.1 35 421 39.9 421 46V68H39V46Z" fill="#F0E7D8"/>
+                            <line x1="39" y1="68" x2="421" y2="68" stroke="#D6C9B6" stroke-width="1.2"/>
+
+                            <!-- Centered White Title Strip -->
+                            <rect x="132" y="42" width="196" height="21" rx="4" fill="#FCF9F3" stroke="#DDD2C0" stroke-width="0.9"/>
+                            <text x="230" y="56.5" text-anchor="middle" fill="#3D3730" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-weight="600" font-size="16.5">
+                                Happy birthday to you
+                            </text>
+
+                            <!-- ===== PRESSED DRIED FLOWERS, SAGE SPRIGS & GINGHAM BOW ===== -->
+                            <!-- Left Botanical Sprigs & Dried Wildflowers -->
+                            <g stroke-linecap="round">
+                                <path d="M68 188C64 156 67 124 62 92" stroke="#7E9172" stroke-width="1.5"/>
+                                <ellipse cx="55" cy="158" rx="7" ry="3" transform="rotate(-38 55 158)" fill="#96A888"/>
+                                <ellipse cx="73" cy="148" rx="7" ry="3" transform="rotate(34 73 148)" fill="#899B7B"/>
+                                <ellipse cx="56" cy="130" rx="6.5" ry="2.8" transform="rotate(-40 56 130)" fill="#9FB091"/>
+                                <ellipse cx="72" cy="118" rx="6.5" ry="2.8" transform="rotate(36 72 118)" fill="#8B9D7D"/>
+                                <ellipse cx="58" cy="104" rx="5.5" ry="2.4" transform="rotate(-30 58 104)" fill="#A8B89B"/>
+                                <ellipse cx="62" cy="87" rx="4.5" ry="2.2" transform="rotate(-85 62 87)" fill="#96A888"/>
+
+                                <path d="M90 186C88 162 93 142 98 122" stroke="#9B8D7A" stroke-width="1.2"/>
+                                <circle cx="85" cy="152" r="2.6" fill="#E3A3B0"/>
+                                <circle cx="96" cy="142" r="2.8" fill="#E9B7C0"/>
+                                <circle cx="89" cy="131" r="2.4" fill="#D98C9C"/>
+                                <circle cx="99" cy="121" r="2.7" fill="#E5A8B4"/>
+
+                                <!-- Soft Dried Peony Blossom Bottom-Left -->
+                                <g transform="translate(82, 174)">
+                                    <circle cx="-5" cy="-3" r="6" fill="#EBB4BF" opacity="0.88"/>
+                                    <circle cx="5" cy="-3" r="6" fill="#E49EAD" opacity="0.88"/>
+                                    <circle cx="-4" cy="4" r="5.5" fill="#F2C8D0" opacity="0.9"/>
+                                    <circle cx="4" cy="4" r="5.5" fill="#E8A6B4" opacity="0.9"/>
+                                    <circle cx="0" cy="0" r="3.2" fill="#D9826C"/>
+                                </g>
+                            </g>
+
+                            <!-- Right Botanical Sprigs & Dried Wildflowers -->
+                            <g stroke-linecap="round">
+                                <path d="M392 188C396 156 393 124 398 92" stroke="#7E9172" stroke-width="1.5"/>
+                                <ellipse cx="405" cy="158" rx="7" ry="3" transform="rotate(38 405 158)" fill="#96A888"/>
+                                <ellipse cx="387" cy="148" rx="7" ry="3" transform="rotate(-34 387 148)" fill="#899B7B"/>
+                                <ellipse cx="404" cy="130" rx="6.5" ry="2.8" transform="rotate(40 404 130)" fill="#9FB091"/>
+                                <ellipse cx="388" cy="118" rx="6.5" ry="2.8" transform="rotate(-36 388 118)" fill="#8B9D7D"/>
+                                <ellipse cx="402" cy="104" rx="5.5" ry="2.4" transform="rotate(30 402 104)" fill="#A8B89B"/>
+                                <ellipse cx="398" cy="87" rx="4.5" ry="2.2" transform="rotate(85 398 87)" fill="#96A888"/>
+
+                                <path d="M368 186C370 162 365 142 360 120" stroke="#9B8D7A" stroke-width="1.2"/>
+                                <circle cx="373" cy="150" r="2.8" fill="#E8B978"/>
+                                <circle cx="362" cy="140" r="2.5" fill="#DF967E"/>
+                                <circle cx="370" cy="129" r="2.7" fill="#EFC78C"/>
+                                <circle cx="359" cy="119" r="2.5" fill="#E39E88"/>
+
+                                <!-- Pressed Marigold Bottom-Right -->
+                                <g transform="translate(376, 174)">
+                                    <circle cx="-4.5" cy="-3" r="5.5" fill="#F2CC8F" opacity="0.9"/>
+                                    <circle cx="4.5" cy="-3" r="5.5" fill="#E7B56E" opacity="0.9"/>
+                                    <circle cx="0" cy="4" r="5.5" fill="#F5D7A4" opacity="0.92"/>
+                                    <circle cx="0" cy="0" r="2.6" fill="#B87A4B"/>
+                                </g>
+                            </g>
+
+                            <!-- Center-Bottom Pressed Bouquet Cluster & Tiny Gingham Ribbon Bow -->
+                            <g transform="translate(230, 185)">
+                                <ellipse cx="-32" cy="4" rx="8" ry="3.2" transform="rotate(-18 -32 4)" fill="#8EA080"/>
+                                <ellipse cx="32" cy="4" rx="8" ry="3.2" transform="rotate(18 32 4)" fill="#8EA080"/>
+                                <circle cx="-16" cy="2" r="6.5" fill="#F2C29B"/>
+                                <circle cx="-11" cy="5" r="5.5" fill="#E8A67D"/>
+                                <circle cx="-14" cy="3" r="2.2" fill="#B56E4C"/>
+                                <circle cx="2" cy="4" r="6" fill="#E8A2B0"/>
+                                <circle cx="2" cy="4" r="2.5" fill="#C76D80"/>
+                                <!-- Dainty Gingham Checkered Bow -->
+                                <path d="M18 3C11 -3 9 8 18 4C27 8 25 -3 18 3Z" fill="#DF8590" stroke="#BA5D68" stroke-width="0.8"/>
+                                <path d="M14 1.5L16 4.5M22 1.5L20 4.5" stroke="#FAF4EC" stroke-width="0.7" opacity="0.75"/>
+                                <path d="M18 4L14 11M18 4L22 11" stroke="#C96A75" stroke-width="1.3" stroke-linecap="round"/>
+                                <circle cx="18" cy="3.5" r="1.9" fill="#B85662"/>
+                            </g>
+
+                            <!-- Center Magnetic Tape Window Housing -->
+                            <rect x="114" y="96" width="232" height="66" rx="33" fill="#46423D" stroke="#8C8376" stroke-width="2.5"/>
+                            <rect x="172" y="108" width="116" height="42" rx="6" fill="#2A2623" stroke="#625B52" stroke-width="1.5"/>
+                            <circle cx="182" cy="129" r="23" fill="#4E3829"/>
+                            <circle cx="278" cy="129" r="19" fill="#4E3829"/>
+                            <line x1="175" y1="145" x2="285" y2="145" stroke="#6E4E39" stroke-width="2"/>
+                            <line x1="205" y1="112" x2="205" y2="117" stroke="#A69D90" stroke-width="1"/>
+                            <line x1="230" y1="112" x2="230" y2="119" stroke="#A69D90" stroke-width="1.2"/>
+                            <line x1="255" y1="112" x2="255" y2="117" stroke="#A69D90" stroke-width="1"/>
+
+                            <!-- Left Rotating Reel Gear -->
+                            <g transform="translate(150, 129)">
+                                <g class="reel-gear">
+                                    <circle cx="0" cy="0" r="21" fill="#F4EFE6" stroke="#9A9082" stroke-width="2"/>
+                                    <circle cx="0" cy="0" r="13" fill="#3B3733"/>
+                                    <rect x="-2" y="-13" width="4" height="5" fill="#F4EFE6"/>
+                                    <rect x="-2" y="8" width="4" height="5" fill="#F4EFE6"/>
+                                    <rect x="-13" y="-2" width="5" height="4" fill="#F4EFE6"/>
+                                    <rect x="8" y="-2" width="5" height="4" fill="#F4EFE6"/>
+                                    <rect x="-9.5" y="-9.5" width="4" height="4" transform="rotate(45 -7.5 -7.5)" fill="#F4EFE6"/>
+                                    <rect x="5.5" y="5.5" width="4" height="4" transform="rotate(45 7.5 7.5)" fill="#F4EFE6"/>
+                                </g>
+                            </g>
+
+                            <!-- Right Rotating Reel Gear -->
+                            <g transform="translate(310, 129)">
+                                <g class="reel-gear">
+                                    <circle cx="0" cy="0" r="21" fill="#F4EFE6" stroke="#9A9082" stroke-width="2"/>
+                                    <circle cx="0" cy="0" r="13" fill="#3B3733"/>
+                                    <rect x="-2" y="-13" width="4" height="5" fill="#F4EFE6"/>
+                                    <rect x="-2" y="8" width="4" height="5" fill="#F4EFE6"/>
+                                    <rect x="-13" y="-2" width="5" height="4" fill="#F4EFE6"/>
+                                    <rect x="8" y="-2" width="5" height="4" fill="#F4EFE6"/>
+                                    <rect x="-9.5" y="-9.5" width="4" height="4" transform="rotate(45 -7.5 -7.5)" fill="#F4EFE6"/>
+                                    <rect x="5.5" y="5.5" width="4" height="4" transform="rotate(45 7.5 7.5)" fill="#F4EFE6"/>
+                                </g>
+                            </g>
+
+                            <!-- Bottom Trapezoid Tape Head Housing -->
+                            <path d="M96 284L114 224H346L364 284H96Z" fill="#B3BC9F" stroke="#96A183" stroke-width="1.8"/>
+                            <circle cx="230" cy="238" r="5" fill="#8B9681" stroke="#697360" stroke-width="1"/>
+                            <path d="M227.5 238H232.5M230 235.5V240.5" stroke="#485042" stroke-width="1.1"/>
+                            <circle cx="144" cy="262" r="8.5" fill="#3B3733" stroke="#8C9680" stroke-width="2"/>
+                            <circle cx="316" cy="262" r="8.5" fill="#3B3733" stroke="#8C9680" stroke-width="2"/>
+                            <rect x="184" y="256" width="12" height="12" rx="3" fill="#3B3733"/>
+                            <rect x="264" y="256" width="12" height="12" rx="3" fill="#3B3733"/>
+                        </svg>
+
+                        <!-- Minimalist Pure-Audio Control Pill Beneath Cassette (Zero Iframe Clutter!) -->
+                        <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+                            <button onclick="toggleMusicPlayback()" id="cassettePlayBtn" type="button" class="font-editorial-body italic flex items-center gap-2 bg-[#2A3327] hover:bg-[#1E261C] text-[#FAF7F2] px-5 py-1.5 rounded-full text-[15.5px] font-medium shadow-xs transition-all cursor-pointer">
+                                <span id="cassettePlayIcon" class="not-italic text-[10px]">▶</span>
+                                <span id="cassettePlayLabel">Play Soundtrack</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Warm Butter-Cream Liner Note Card (#FBF4E4, Italic Serif) -->
+                <section class="flex flex-col items-center mb-8">
+                    <div class="liner-note-paper w-full rounded-xl p-6 sm:p-8 relative">
+                        <p class="font-editorial-body not-italic text-[10.5px] font-semibold tracking-[0.22em] uppercase text-[#857B6E] mb-3">
+                            LINER NOTE
+                        </p>
+
+                        <div id="linerNoteContent" contenteditable="true" title="Click to customize note" class="font-editorial-body italic text-[19px] sm:text-[20.5px] leading-[30px] text-[#2A2521] focus:outline-none">
+                            Hey Bim,<br><br>
+                            Happy Birthday to you! Wishing you the brightest, sweetest new chapter filled with endless laughter, good energy, and every little joy your heart could wish for.<br><br>
+                            To celebrate your special day, I would love to invite you on a fun birthday outing! Simply slip into your favorite cute &amp; comfy outfit, bring your brightest smile and great vibes, and let's make it an unforgettable evening together.
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== OUR PLAN — 09/12 TIMELINE SECTION ==================== -->
+                <section class="w-full mb-4">
+                    <div class="plan-card rounded-2xl p-5 sm:p-7">
+                        <div class="flex items-center justify-between mb-5 pb-3 border-b border-[#DFD4C2]">
+                            <div>
+                                <p class="font-editorial-body not-italic text-[10px] font-semibold tracking-[0.22em] uppercase text-[#8A8175]">
+                                    BIRTHDAY ITINERARY
+                                </p>
+                                <h2 class="font-editorial-display italic text-[26px] sm:text-[30px] font-medium text-[#24201C] leading-tight mt-0.5">
+                                    OUR PLAN · 09/12
+                                </h2>
+                            </div>
+                            <span class="font-editorial-body italic text-[15px] font-semibold text-[#5C5349] bg-[#FAF7F2] border border-[#D8CBB6] px-3.5 py-1 rounded-full">
+                                Dec 09
+                            </span>
+                        </div>
+
+                        <!-- Timeline Items -->
+                        <div class="space-y-6 relative before:content-[''] before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[1.5px] before:bg-[#D5C7B2]">
+                            
+                            <!-- Stop 1: 18:00 (09/12) -->
+                            <div class="relative pl-8">
+                                <span class="font-editorial-body not-italic w-[23px] h-[23px] rounded-full bg-[#FAF7F2] border-2 border-[#7E9272] flex items-center justify-center absolute left-0 top-0.5 text-[11px] font-bold text-[#495840]">
+                                    1
+                                </span>
+                                <div class="flex flex-wrap items-baseline gap-2.5">
+                                    <span class="font-editorial-body not-italic text-[11px] font-semibold tracking-wider text-[#495840] bg-[#E8EFE3] px-2.5 py-0.5 rounded-md">
+                                        18:00 (09/12)
+                                    </span>
+                                    <h3 class="font-editorial-display italic text-[20px] font-semibold text-[#24201C]">
+                                        The Pick-Up
+                                    </h3>
+                                </div>
+                                <p contenteditable="true" title="Click to edit pick-up address" class="font-editorial-body italic text-[17.5px] text-[#3A342D] leading-relaxed mt-1 focus:outline-none">
+                                    I'll pick you up at <span class="font-semibold text-[#24201C]">28 Ngõ 84 Chùa Láng</span>.
+                                </p>
+                            </div>
+
+                            <!-- Stop 2: 18:30 -->
+                            <div class="relative pl-8">
+                                <span class="font-editorial-body not-italic w-[23px] h-[23px] rounded-full bg-[#FAF7F2] border-2 border-[#D48A78] flex items-center justify-center absolute left-0 top-0.5 text-[11px] font-bold text-[#9A5342]">
+                                    2
+                                </span>
+                                <div class="flex flex-wrap items-baseline gap-2.5">
+                                    <span class="font-editorial-body not-italic text-[11px] font-semibold tracking-wider text-[#9A5342] bg-[#F7E5DF] px-2.5 py-0.5 rounded-md">
+                                        18:30
+                                    </span>
+                                    <h3 class="font-editorial-display italic text-[20px] font-semibold text-[#24201C]">
+                                        Dinner &amp; A Little Surprise
+                                    </h3>
+                                </div>
+                                <p contenteditable="true" title="Click to edit dinner details" class="font-editorial-body italic text-[17.5px] text-[#3A342D] leading-relaxed mt-1 focus:outline-none">
+                                    Dinner at <span class="font-semibold text-[#24201C]">Sushila, Bùi Thị Xuân</span> — good food, great vibes, and a <span class="underline decoration-[#D48A78]">little birthday surprise</span> waiting for you.
+                                </p>
+                            </div>
+
+                            <!-- Stop 3: After 20:00 (4 Interactive Selectable Cards) -->
+                            <div class="relative pl-8">
+                                <span class="font-editorial-body not-italic w-[23px] h-[23px] rounded-full bg-[#FAF7F2] border-2 border-[#9E8BBA] flex items-center justify-center absolute left-0 top-0.5 text-[11px] font-bold text-[#5E4D78]">
+                                    3
+                                </span>
+                                <div class="flex flex-wrap items-baseline gap-2.5">
+                                    <span class="font-editorial-body not-italic text-[11px] font-semibold tracking-wider text-[#5E4D78] bg-[#ECE6F5] px-2.5 py-0.5 rounded-md">
+                                        After 20:00
+                                    </span>
+                                    <h3 class="font-editorial-display italic text-[20px] font-semibold text-[#24201C]">
+                                        Choose our next chapter:
+                                    </h3>
+                                </div>
+                                <p class="font-editorial-body italic text-[16.5px] text-[#5C5349] mt-1 mb-3">
+                                    Tap your favorite round-two adventure below to update your Messenger code:
+                                </p>
+
+                                <!-- 4 Selectable Option Cards (Defaulting to BIMBD_CF) -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="afterPartyOptions">
+                                    <button type="button" onclick="selectAfterPartyOption('CF', 'Chill Coffee')" data-code="CF" class="option-pill selected font-editorial-body italic text-left p-3.5 rounded-xl cursor-pointer flex items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-[17.5px] font-semibold leading-snug">1. Chill Coffee</div>
+                                            <div class="opt-sub not-italic text-[11px] tracking-wider text-[#7A7064] mt-0.5">Code: BIMBD_CF</div>
+                                        </div>
+                                        <span class="not-italic text-lg shrink-0">☕</span>
+                                    </button>
+
+                                    <button type="button" onclick="selectAfterPartyOption('DV', 'Swan Pedal Boats')" data-code="DV" class="option-pill font-editorial-body italic text-left p-3.5 rounded-xl cursor-pointer flex items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-[17.5px] font-semibold leading-snug">2. Swan Pedal Boats</div>
+                                            <div class="opt-sub not-italic text-[11px] tracking-wider text-[#7A7064] mt-0.5">Code: BIMBD_DV</div>
+                                        </div>
+                                        <span class="not-italic text-lg shrink-0">🦢</span>
+                                    </button>
+
+                                    <button type="button" onclick="selectAfterPartyOption('PB', 'Photobooth')" data-code="PB" class="option-pill font-editorial-body italic text-left p-3.5 rounded-xl cursor-pointer flex items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-[17.5px] font-semibold leading-snug">3. Photobooth</div>
+                                            <div class="opt-sub not-italic text-[11px] tracking-wider text-[#7A7064] mt-0.5">Code: BIMBD_PB</div>
+                                        </div>
+                                        <span class="not-italic text-lg shrink-0">📸</span>
+                                    </button>
+
+                                    <button type="button" onclick="selectAfterPartyOption('MIX', 'Mix All of the Above')" data-code="MIX" class="option-pill font-editorial-body italic text-left p-3.5 rounded-xl cursor-pointer flex items-center justify-between gap-2">
+                                        <div>
+                                            <div class="text-[17.5px] font-semibold leading-snug">4. Mix All of the Above</div>
+                                            <div class="opt-sub not-italic text-[11px] tracking-wider text-[#7A7064] mt-0.5">Code: BIMBD_MIX</div>
+                                        </div>
+                                        <span class="not-italic text-lg shrink-0">✨</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- RSVP / Messenger Code Helper & Warm Birthday Sign-Off -->
+                        <div class="mt-6 pt-5 border-t border-dashed border-[#CBBBA3] bg-[#FAF7F2] rounded-xl p-4 sm:p-5">
+                            <p class="font-editorial-body italic text-[17px] text-[#353029] leading-relaxed">
+                                <span class="not-italic">💌</span> <span class="font-semibold">RSVP via Messenger:</span> Please send your chosen code via <span class="font-semibold underline decoration-[#C5B293]">Messenger</span> using the format <span class="not-italic font-semibold text-[#2A3327]">BIMBD_[Choice Code]</span>:
+                            </p>
+
+                            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 bg-[#F3ECE0] border border-[#D6C7B0] rounded-lg px-3.5 py-2.5">
+                                <span id="syntaxPreview" class="font-editorial-body not-italic text-[14.5px] font-bold text-[#2A3327] tracking-wider">
+                                    BIMBD_CF
+                                </span>
+                                <button type="button" onclick="copyMessengerSyntax()" id="copySyntaxBtn" class="font-editorial-body italic bg-[#2A3327] hover:bg-[#1E261C] active:scale-95 text-[#FAF7F2] text-[15px] font-medium px-4 py-1.5 rounded-md transition-all cursor-pointer">
+                                    Copy Code
+                                </button>
+                            </div>
+                            <p id="syntaxHelperText" class="font-editorial-body italic text-[15px] text-[#7A7064] mt-1.5">
+                                Selected: <span class="font-semibold text-[#2A3327]">Chill Coffee</span> — Click “Copy Code” above and paste it into Messenger!
+                            </p>
+
+                            <p class="font-editorial-body italic text-[17.5px] text-[#2A2521] leading-relaxed mt-4 pt-3.5 border-t border-[#EAE0D0]">
+                                “Thank you so much for celebrating with me! Wishing you the happiest, sweetest birthday ever, Bim — may every moment of your new year sparkle just like you!”
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Minimalist Finish & Replay Actions -->
+                    <div class="mt-6 flex items-center justify-center gap-3">
+                        <button onclick="finishCelebration()" type="button" class="font-editorial-body not-italic bg-[#2A3327] hover:bg-[#1E261C] active:scale-[0.98] text-[#F5EFE6] text-[11px] font-semibold tracking-[0.2em] uppercase px-7 py-3 rounded-md shadow-sm transition-all cursor-pointer">
+                            FINISH
+                        </button>
+                        <button onclick="replayBloomOnly()" type="button" class="font-editorial-body italic bg-[#F2EAE0] hover:bg-[#E7DDD0] active:scale-[0.98] text-[#564E44] border border-[#D8CBB6] text-[15px] font-medium px-4 py-2.5 rounded-md transition-all cursor-pointer">
+                            <span class="not-italic">🌸</span> Replay Bloom
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==================== 3. FLOATING HEART PILL & SLIDE-UP DRAWER ==================== -->
+    
+    <!-- Bottom-Left Soft-Pink Pill Trigger ("♥ There's more here") -->
+    <button id="heartPillBtn" onclick="toggleHeartDrawer()" class="font-editorial-body italic fixed bottom-5 left-5 z-50 bg-[#F4C7D0] hover:bg-[#EEB6C2] active:scale-95 text-[#3B252C] pl-2.5 pr-4 py-2 rounded-full shadow-lg border border-white/70 flex items-center gap-2.5 transition-all cursor-pointer">
+        <span class="w-7 h-7 rounded-full bg-[#3D222B] text-[#F4C7D0] flex items-center justify-center shadow-2xs">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </span>
+        <span class="text-[16px] font-semibold tracking-tight">There's more here</span>
+    </button>
+
+    <!-- Floating Dark Velvet/Espresso Card Drawer -->
+    <aside id="heartDrawer" aria-label="Digital Bouquet and Birthday Wish Card">
+        <div class="p-4 space-y-3.5 font-editorial-body italic">
+            
+            <!-- Top Section: Sweet Birthday Note -->
+            <div class="bg-[#36272D] rounded-2xl p-4 border border-white/10">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="not-italic text-[9.5px] font-semibold tracking-[0.2em] uppercase text-[#F4C7D0]">A LITTLE EXTRA NOTE</span>
+                        <h3 class="font-editorial-display italic text-[21px] text-[#FAF4F6] leading-tight mt-1">
+                            For Bim, On Your Day
+                        </h3>
+                        <p class="text-[16px] text-[#E2D4D9] mt-1.5 leading-relaxed">
+                            May this new age bring you gentle mornings, spontaneous laughs, and every wonderful thing you deserve. See you on 09/12 at 18:00 sharp!
+                        </p>
+                    </div>
+                    <button onclick="toggleHeartDrawer()" class="not-italic text-[#D4C4CA] hover:text-white p-1 text-xs cursor-pointer" aria-label="Close drawer">✕</button>
+                </div>
+            </div>
+
+            <!-- Middle Section: Hand-Wrapped Kraft-Paper Botanical Bouquet Illustration -->
+            <div class="bg-[#36272D] rounded-2xl p-4 border border-white/10 text-center">
+                <h4 class="font-editorial-display italic text-[20px] text-[#FAF4F6] leading-tight">
+                    Your bouquet
+                </h4>
+                <p class="not-italic text-[9.5px] font-semibold tracking-[0.2em] uppercase text-[#D4C4CA] mt-0.5 mb-3">
+                    HAND-WRAPPED IN KRAFT PAPER
+                </p>
+
+                <div class="relative rounded-xl overflow-hidden py-3 px-2 bg-[#281C21] border border-white/10 flex flex-col items-center">
+                    <svg width="190" height="210" viewBox="0 0 190 210" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
+                        <!-- Back Kraft Paper Cone -->
+                        <path d="M44 88L95 196L146 88L124 72L66 72L44 88Z" fill="#C49A6C" stroke="#A67C52" stroke-width="1.5"/>
+                        <path d="M54 84L95 190L136 84" fill="#B5895B"/>
+
+                        <!-- Greenery & Eucalyptus Foliage -->
+                        <g fill="#7C9470">
+                            <ellipse cx="64" cy="74" rx="14" ry="6" transform="rotate(-38 64 74)"/>
+                            <ellipse cx="126" cy="74" rx="14" ry="6" transform="rotate(38 126 74)"/>
+                            <ellipse cx="76" cy="54" rx="12" ry="5" transform="rotate(-55 76 54)"/>
+                            <ellipse cx="114" cy="54" rx="12" ry="5" transform="rotate(55 114 54)"/>
+                            <ellipse cx="95" cy="44" rx="11" ry="4.5" transform="rotate(-90 95 44)"/>
+                        </g>
+
+                        <!-- Baby's Breath Sprigs -->
+                        <g fill="#FAF4EE">
+                            <circle cx="58" cy="60" r="3"/>
+                            <circle cx="65" cy="52" r="2.5"/>
+                            <circle cx="132" cy="60" r="3"/>
+                            <circle cx="125" cy="52" r="2.5"/>
+                            <circle cx="95" cy="36" r="2.8"/>
+                        </g>
+
+                        <!-- Main Blush Peony -->
+                        <g transform="translate(78, 72)">
+                            <circle cx="0" cy="0" r="18" fill="#F2B5C2"/>
+                            <circle cx="-5" cy="-4" r="11" fill="#F7CBD4"/>
+                            <circle cx="6" cy="-3" r="10" fill="#E899AA"/>
+                            <circle cx="0" cy="5" r="10" fill="#F4C0CB"/>
+                            <circle cx="0" cy="0" r="4" fill="#F6D58E"/>
+                        </g>
+
+                        <!-- Cream Garden Rose -->
+                        <g transform="translate(112, 70)">
+                            <circle cx="0" cy="0" r="16" fill="#FAF0E1"/>
+                            <circle cx="-4" cy="-3" r="9" fill="#FFF8EE"/>
+                            <circle cx="4" cy="3" r="8" fill="#EEDBC2"/>
+                            <circle cx="0" cy="0" r="3.5" fill="#DFB47B"/>
+                        </g>
+
+                        <!-- Coral Ranunculus -->
+                        <g transform="translate(95, 52)">
+                            <circle cx="0" cy="0" r="14" fill="#E89882"/>
+                            <circle cx="-3" cy="-2" r="8" fill="#F2B2A0"/>
+                            <circle cx="3" cy="2" r="7" fill="#DC7F68"/>
+                            <circle cx="0" cy="0" r="3" fill="#8C4A3B"/>
+                        </g>
+
+                        <!-- Soft Lavender Blossom -->
+                        <g transform="translate(95, 88)">
+                            <circle cx="0" cy="0" r="13" fill="#D5C2E0"/>
+                            <circle cx="0" cy="0" r="7" fill="#E6D8EE"/>
+                            <circle cx="0" cy="0" r="2.5" fill="#F6D58E"/>
+                        </g>
+
+                        <!-- Front Folded Kraft Paper Wrap -->
+                        <path d="M52 94L95 198L112 122L52 94Z" fill="#D4AC7E" stroke="#B38859" stroke-width="1.2"/>
+                        <path d="M138 94L95 198L82 126L138 94Z" fill="#CCA272" stroke="#B38859" stroke-width="1.2"/>
+
+                        <!-- Satin Blush Ribbon & Bow -->
+                        <path d="M77 148Q95 154 113 148" stroke="#E89EB0" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M95 150C81 140 77 157 95 152C113 157 109 140 95 150Z" fill="#F4C7D0" stroke="#D98296" stroke-width="1"/>
+                        <path d="M95 151L85 170M95 151L105 170" stroke="#E89EB0" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="95" cy="151" r="3.2" fill="#D98296"/>
+                    </svg>
+
+                    <p class="text-[15.5px] text-[#FAF4F6] mt-1">
+                        “Until I hand you the real ones on 09/12.”
+                    </p>
+                </div>
+            </div>
+
+            <!-- Bottom Section: Synced Music Box Control -->
+            <div class="bg-[#1C1316] rounded-2xl p-3 border border-white/10">
+                <div id="drawerMusicBox" class="flex items-center gap-3">
+                    <button onclick="toggleMusicPlayback()" id="miniPlayBtn" type="button" class="not-italic w-9 h-9 rounded-full bg-[#F4C7D0] text-[#21171B] flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer shadow-xs">
+                        ▶
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <p id="miniTrackTitle" class="text-[15.5px] font-semibold text-white truncate">Birthday Soundtrack</p>
+                        <div class="flex items-center gap-[3px] h-3.5 mt-1">
+                            <span class="wave-bar w-[2.5px] h-2 bg-[#F4C7D0] rounded-full" style="animation-delay: 0.0s"></span>
+                            <span class="wave-bar w-[2.5px] h-3.5 bg-[#F4C7D0] rounded-full" style="animation-delay: 0.1s"></span>
+                            <span class="wave-bar w-[2.5px] h-2 bg-[#F4C7D0] rounded-full" style="animation-delay: 0.2s"></span>
+                            <span class="wave-bar w-[2.5px] h-3 bg-[#F4C7D0] rounded-full" style="animation-delay: 0.3s"></span>
+                            <span class="wave-bar w-[2.5px] h-3.5 bg-[#F4C7D0] rounded-full" style="animation-delay: 0.15s"></span>
+                            <span class="wave-bar w-[2.5px] h-2 bg-[#F4C7D0] rounded-full" style="animation-delay: 0.25s"></span>
+                            <span class="wave-bar w-[2.5px] h-3 bg-[#F4C7D0] rounded-full" style="animation-delay: 0.35s"></span>
+                            <span class="wave-bar w-[2.5px] h-3.5 bg-[#F4C7D0] rounded-full" style="animation-delay: 0.05s"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== COMPLETION CELEBRATION MODAL ==================== -->
+    <div id="finishModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4 font-editorial-body italic">
+        <div class="bg-[#FAF7F2] border border-[#D4C5AE] rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="not-italic text-3xl mb-2">🎂🥂</div>
+            <h3 class="font-editorial-display italic text-[25px] font-medium text-[#24201C]">
+                See you at 18:00 (09/12), Bim!
+            </h3>
+            <p class="text-[17.5px] text-[#5C554C] leading-relaxed mt-2.5">
+                Don't forget to send <span id="modalSyntaxText" class="not-italic font-semibold text-[#2A3327]">BIMBD_CF</span> on Messenger to lock in our round-two plan!
+            </p>
+            <button onclick="closeFinishModal()" class="not-italic mt-5 w-full bg-[#2A3327] text-[#F5EFE6] text-[11px] font-semibold tracking-[0.2em] uppercase py-3 rounded-lg cursor-pointer">
+                Got It!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. HYBRID AUDIO ENGINE: PRIORITIZES nhac.mp3 + SEAMLESS WEB AUDIO FALLBACK
+           ===================================================================== */
+        const MELODIES = [
+            {
+                name: 'Birthday Music Box',
+                tempoMs: 390,
+                notes: [
+                    { m: [392.00], b: 196.00, d: 1.0 },
+                    { m: [440.00], b: 293.66, d: 1.0 },
+                    { m: [493.88], b: 392.00, d: 1.0 },
+                    { m: [493.88], b: 293.66, d: 1.5 },
+                    { m: [440.00], b: 196.00, d: 1.5 },
+                    { m: [392.00], b: 246.94, d: 2.2 },
+                    { m: [],       b: 293.66, d: 0.8 },
+                    { m: [392.00], b: 164.81, d: 1.0 },
+                    { m: [440.00], b: 246.94, d: 1.0 },
+                    { m: [493.88], b: 329.63, d: 1.0 },
+                    { m: [493.88], b: 246.94, d: 1.5 },
+                    { m: [440.00], b: 164.81, d: 1.5 },
+                    { m: [392.00], b: 196.00, d: 2.2 },
+                    { m: [],       b: 246.94, d: 0.8 },
+                    { m: [493.88], b: 130.81, d: 1.0 },
+                    { m: [587.33], b: 196.00, d: 1.0 },
+                    { m: [659.25], b: 261.63, d: 1.5 },
+                    { m: [587.33], b: 329.63, d: 1.5 },
+                    { m: [493.88], b: 196.00, d: 1.5 },
+                    { m: [440.00], b: 130.81, d: 1.5 },
+                    { m: [392.00], b: 146.83, d: 1.0 },
+                    { m: [440.00], b: 220.00, d: 1.0 },
+                    { m: [493.88], b: 293.66, d: 1.5 },
+                    { m: [440.00], b: 369.99, d: 1.5 },
+                    { m: [392.00], b: 196.00, d: 2.5 },
+                    { m: [],       b: 293.66, d: 0.5 }
+                ]
+            }
+        ];
+
+        const bgMusicEl = document.getElementById('bg-music');
+        let useSynthFallback = false;
+        let audioCtx = null;
+        let masterGain = null;
+        let reverbNode = null;
+        let isPlaying = false;
+        let noteStep = 0;
+        let schedulerTimer = null;
+
+        // If nhac.mp3 is missing or fails to load, switch smoothly to built-in music box
+        if (bgMusicEl) {
+            bgMusicEl.addEventListener('error', () => {
+                useSynthFallback = true;
+                if (isPlaying) {
+                    startSynthLoop();
+                }
+            });
+        }
+
+        function ensureAudioEngine() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = 0.36;
+
+                reverbNode = audioCtx.createConvolver();
+                const sampleRate = audioCtx.sampleRate;
+                const length = Math.floor(sampleRate * 2.1);
+                const impulse = audioCtx.createBuffer(2, length, sampleRate);
+                for (let ch = 0; ch < 2; ch++) {
+                    const data = impulse.getChannelData(ch);
+                    for (let i = 0; i < length; i++) {
+                        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.6);
+                    }
+                }
+                reverbNode.buffer = impulse;
+
+                const wetGain = audioCtx.createGain();
+                wetGain.gain.value = 0.34;
+
+                reverbNode.connect(wetGain);
+                wetGain.connect(masterGain);
+                masterGain.connect(audioCtx.destination);
+            }
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function triggerWarmNote(freq, durationSec, isBass = false) {
+            if (!audioCtx || !masterGain) return;
+            const now = audioCtx.currentTime;
+
+            const oscMain = audioCtx.createOscillator();
+            const oscHarmonic = audioCtx.createOscillator();
+            const env = audioCtx.createGain();
+
+            oscMain.type = isBass ? 'sine' : 'triangle';
+            oscMain.frequency.setValueAtTime(freq, now);
+
+            oscHarmonic.type = 'sine';
+            oscHarmonic.frequency.setValueAtTime(freq * 2, now);
+
+            const harmonicGain = audioCtx.createGain();
+            harmonicGain.gain.setValueAtTime(isBass ? 0.08 : 0.16, now);
+            harmonicGain.gain.exponentialRampToValueAtTime(0.001, now + Math.min(durationSec * 0.6, 0.7));
+
+            const peakVol = isBass ? 0.22 : 0.34;
+            env.gain.setValueAtTime(0.0001, now);
+            env.gain.linearRampToValueAtTime(peakVol, now + 0.022);
+            env.gain.exponentialRampToValueAtTime(0.0008, now + durationSec + 0.65);
+
+            oscMain.connect(env);
+            oscHarmonic.connect(harmonicGain);
+            harmonicGain.connect(env);
+
+            env.connect(masterGain);
+            if (reverbNode) env.connect(reverbNode);
+
+            oscMain.start(now);
+            oscHarmonic.start(now);
+            oscMain.stop(now + durationSec + 0.7);
+            oscHarmonic.stop(now + durationSec + 0.7);
+        }
+
+        function scheduleNextNote() {
+            if (!isPlaying || !useSynthFallback) return;
+            const melody = MELODIES[0];
+            const stepObj = melody.notes[noteStep % melody.notes.length];
+            const durSec = (stepObj.d * melody.tempoMs) / 1000;
+
+            if (stepObj.b) {
+                triggerWarmNote(stepObj.b, durSec * 1.15, true);
+            }
+            if (stepObj.m && stepObj.m.length > 0) {
+                stepObj.m.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        if (isPlaying && useSynthFallback) triggerWarmNote(freq, durSec * 1.25, false);
+                    }, idx * 24);
+                });
+            }
+
+            noteStep++;
+            schedulerTimer = setTimeout(scheduleNextNote, stepObj.d * melody.tempoMs);
+        }
+
+        function startSynthLoop() {
+            ensureAudioEngine();
+            clearTimeout(schedulerTimer);
+            scheduleNextNote();
+        }
+
+        function startPureAudio() {
+            if (isPlaying) return;
+            isPlaying = true;
+            updateMusicUI();
+
+            if (!useSynthFallback && bgMusicEl) {
+                const playPromise = bgMusicEl.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        useSynthFallback = true;
+                        startSynthLoop();
+                    });
+                }
+            } else {
+                startSynthLoop();
+            }
+        }
+
+        function toggleMusicPlayback() {
+            if (isPlaying) {
+                isPlaying = false;
+                clearTimeout(schedulerTimer);
+                if (bgMusicEl && !bgMusicEl.paused) {
+                    bgMusicEl.pause();
+                }
+                updateMusicUI();
+            } else {
+                startPureAudio();
+            }
+        }
+
+        function updateMusicUI() {
+            const cassette = document.getElementById('cassetteContainer');
+            const cIcon = document.getElementById('cassettePlayIcon');
+            const cLabel = document.getElementById('cassettePlayLabel');
+            const miniBtn = document.getElementById('miniPlayBtn');
+            const drawerBox = document.getElementById('drawerMusicBox');
+
+            if (isPlaying) {
+                cassette.classList.add('cassette-playing');
+                cIcon.textContent = '❚❚';
+                cLabel.textContent = 'Pause Soundtrack';
+                miniBtn.textContent = '❚❚';
+                drawerBox.classList.add('music-playing');
+            } else {
+                cassette.classList.remove('cassette-playing');
+                cIcon.textContent = '▶';
+                cLabel.textContent = 'Play Soundtrack';
+                miniBtn.textContent = '▶';
+                drawerBox.classList.remove('music-playing');
+            }
+        }
+
+        /* =====================================================================
+           2. LAYERED WATERCOLOR BOTANICAL BLOOM TRANSITION (3 SECONDS)
+           ===================================================================== */
+        let isTransitioning = false;
+
+        function triggerBloomTransition() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+
+            // Unlock & start polyphonic music box immediately on user's tap!
+            startPureAudio();
+
+            const envelope = document.getElementById('envelopeTrigger');
+            const screen = document.getElementById('envelopeScreen');
+            const canvas = document.getElementById('bloomCanvas');
+            const mainView = document.getElementById('mainView');
+
+            envelope.classList.add('opening');
+            canvas.classList.add('active');
+
+            runWatercolorFloralBloom(canvas, () => {
+                screen.classList.add('hidden-screen');
+                mainView.classList.add('revealed');
+
+                setTimeout(() => {
+                    canvas.classList.remove('active');
+                    isTransitioning = false;
+                }, 420);
+            });
+        }
+
+        function replayBloomOnly() {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            const canvas = document.getElementById('bloomCanvas');
+            canvas.classList.add('active');
+
+            runWatercolorFloralBloom(canvas, () => {
+                setTimeout(() => {
+                    canvas.classList.remove('active');
+                    isTransitioning = false;
+                }, 400);
+            });
+        }
+
+        function runWatercolorFloralBloom(canvas, onPeakCallback) {
+            const ctx = canvas.getContext('2d');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            ctx.scale(dpr, dpr);
+
+            const cx = w / 2;
+            const cy = h / 2;
+            const maxDist = Math.hypot(cx, cy);
+
+            const speciesList = [
+                {
+                    outer: ['rgba(245, 178, 194, 0.76)', 'rgba(238, 152, 174, 0.72)'],
+                    mid: ['rgba(228, 122, 148, 0.8)', 'rgba(216, 98, 128, 0.75)'],
+                    inner: 'rgba(194, 72, 104, 0.86)',
+                    stamen: '#F7D68A',
+                    layers: 4,
+                    petalsPerLayer: 7
+                },
+                {
+                    outer: ['rgba(252, 246, 238, 0.88)', 'rgba(244, 232, 218, 0.82)'],
+                    mid: ['rgba(238, 218, 198, 0.84)', 'rgba(228, 198, 176, 0.8)'],
+                    inner: 'rgba(216, 176, 150, 0.86)',
+                    stamen: '#E5B567',
+                    layers: 4,
+                    petalsPerLayer: 6
+                },
+                {
+                    outer: ['rgba(250, 214, 222, 0.8)', 'rgba(246, 194, 206, 0.76)'],
+                    mid: ['rgba(236, 158, 176, 0.78)', 'rgba(224, 134, 156, 0.74)'],
+                    inner: 'rgba(198, 92, 118, 0.84)',
+                    stamen: '#F2C679',
+                    layers: 3,
+                    petalsPerLayer: 6
+                },
+                {
+                    outer: ['rgba(235, 136, 118, 0.76)', 'rgba(224, 112, 94, 0.72)'],
+                    mid: ['rgba(206, 86, 70, 0.8)', 'rgba(188, 68, 54, 0.76)'],
+                    inner: 'rgba(164, 52, 42, 0.88)',
+                    stamen: '#F6D186',
+                    layers: 5,
+                    petalsPerLayer: 8
+                }
+            ];
+
+            const stamps = speciesList.map(sp => createWatercolorBloomStamp(sp));
+            const leafStamp = createWatercolorLeafStamp();
+
+            const blossoms = [];
+            const count = w < 640 ? 95 : 145;
+
+            for (let i = 0; i < count; i++) {
+                const goldenAngle = i * 2.3999632;
+                const norm = Math.sqrt(i / count);
+                const dist = norm * (maxDist * 1.16);
+                const jitterX = (Math.random() - 0.5) * 44;
+                const jitterY = (Math.random() - 0.5) * 44;
+
+                blossoms.push({
+                    x: cx + Math.cos(goldenAngle) * dist + jitterX,
+                    y: cy + Math.sin(goldenAngle) * dist + jitterY,
+                    targetScale: 0.72 + Math.random() * 0.85,
+                    delay: norm * 0.45 + Math.random() * 0.08,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotDrift: (Math.random() - 0.5) * 0.45,
+                    stamp: stamps[i % stamps.length],
+                    hasLeaf: i % 2 === 0,
+                    leafAngle: Math.random() * Math.PI * 2
+                });
+            }
+
+            const startTime = performance.now();
+            const totalDuration = 3000;
+            let peakCalled = false;
+
+            function frame(now) {
+                const t = (now - startTime) / totalDuration;
+                ctx.clearRect(0, 0, w, h);
+
+                if (t > 0.16) {
+                    const washOpacity = Math.min(0.92, (t - 0.16) * 1.38);
+                    const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, maxDist * Math.min(1.2, t * 1.35));
+                    grad.addColorStop(0, `rgba(247, 206, 214, ${washOpacity})`);
+                    grad.addColorStop(0.55, `rgba(243, 186, 198, ${washOpacity * 0.92})`);
+                    grad.addColorStop(1, `rgba(246, 224, 224, ${washOpacity * 0.85})`);
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, w, h);
+                }
+
+                for (let i = 0; i < blossoms.length; i++) {
+                    const b = blossoms[i];
+                    const localT = (t - b.delay) / 0.52;
+                    if (localT <= 0) continue;
+
+                    const clamped = Math.min(1, localT);
+                    const ease = 1 - Math.pow(1 - clamped, 3);
+                    const scale = b.targetScale * ease;
+
+                    ctx.save();
+                    ctx.translate(b.x, b.y);
+                    ctx.rotate(b.rotation + ease * b.rotDrift);
+
+                    if (b.hasLeaf) {
+                        ctx.save();
+                        ctx.rotate(b.leafAngle);
+                        ctx.scale(scale * 0.9, scale * 0.9);
+                        ctx.drawImage(leafStamp, -leafStamp.width / 2, -leafStamp.height / 2);
+                        ctx.restore();
+                    }
+
+                    ctx.scale(scale, scale);
+                    ctx.drawImage(b.stamp, -b.stamp.width / 2, -b.stamp.height / 2);
+                    ctx.restore();
+                }
+
+                if (t >= 0.78 && !peakCalled) {
+                    peakCalled = true;
+                    onPeakCallback();
+                }
+
+                if (t < 1.1) {
+                    requestAnimationFrame(frame);
+                } else {
+                    ctx.clearRect(0, 0, w, h);
+                }
+            }
+
+            requestAnimationFrame(frame);
+        }
+
+        function createWatercolorBloomStamp(species) {
+            const size = 210;
+            const c = document.createElement('canvas');
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext('2d');
+            const center = size / 2;
+
+            const halo = ctx.createRadialGradient(center, center, 8, center, center, 92);
+            halo.addColorStop(0, species.outer[0]);
+            halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(center, center, 92, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let layer = 0; layer < species.layers; layer++) {
+                const layerRatio = 1 - layer / species.layers;
+                const petalRadius = 24 + layerRatio * 44;
+                const distFromCenter = 8 + layerRatio * 24;
+                const count = species.petalsPerLayer + (layer % 2);
+
+                for (let p = 0; p < count; p++) {
+                    const angle = (p / count) * Math.PI * 2 + layer * 0.55 + (Math.random() - 0.5) * 0.2;
+                    const px = center + Math.cos(angle) * distFromCenter;
+                    const py = center + Math.sin(angle) * distFromCenter;
+
+                    ctx.save();
+                    ctx.translate(px, py);
+                    ctx.rotate(angle);
+
+                    const colorSet = layer < 2 ? species.outer : species.mid;
+                    const fillCol = colorSet[p % colorSet.length];
+
+                    const grad = ctx.createRadialGradient(-petalRadius * 0.2, 0, 2, 0, 0, petalRadius);
+                    grad.addColorStop(0, species.inner);
+                    grad.addColorStop(0.55, fillCol);
+                    grad.addColorStop(1, 'rgba(255, 248, 245, 0.15)');
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(-petalRadius * 0.3, 0);
+                    ctx.bezierCurveTo(
+                        -petalRadius * 0.2, -petalRadius * 0.85,
+                        petalRadius * 0.85, -petalRadius * 0.95,
+                        petalRadius, 0
+                    );
+                    ctx.bezierCurveTo(
+                        petalRadius * 0.85, petalRadius * 0.95,
+                        -petalRadius * 0.2, petalRadius * 0.85,
+                        -petalRadius * 0.3, 0
+                    );
+                    ctx.fill();
+
+                    ctx.strokeStyle = fillCol;
+                    ctx.lineWidth = 1.1;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            const coreGrad = ctx.createRadialGradient(center, center, 1, center, center, 16);
+            coreGrad.addColorStop(0, species.inner);
+            coreGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = coreGrad;
+            ctx.beginPath();
+            ctx.arc(center, center, 16, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = species.stamen;
+            for (let s = 0; s < 14; s++) {
+                const sa = (s / 14) * Math.PI * 2;
+                const sr = 4 + (s % 3) * 3.5;
+                ctx.beginPath();
+                ctx.arc(center + Math.cos(sa) * sr, center + Math.sin(sa) * sr, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            return c;
+        }
+
+        function createWatercolorLeafStamp() {
+            const c = document.createElement('canvas');
+            c.width = 160;
+            c.height = 100;
+            const ctx = c.getContext('2d');
+
+            const grad = ctx.createLinearGradient(20, 50, 145, 50);
+            grad.addColorStop(0, 'rgba(116, 142, 104, 0.72)');
+            grad.addColorStop(0.6, 'rgba(144, 168, 130, 0.65)');
+            grad.addColorStop(1, 'rgba(172, 192, 158, 0.35)');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(22, 50);
+            ctx.quadraticCurveTo(82, 14, 146, 50);
+            ctx.quadraticCurveTo(82, 86, 22, 50);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(98, 122, 88, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(26, 50);
+            ctx.lineTo(136, 50);
+            ctx.stroke();
+
+            return c;
+        }
+
+        /* =====================================================================
+           3. AFTER-PARTY OPTION SELECTOR, CLIPBOARD COPY & CELEBRATION CONTROLS
+           ===================================================================== */
+        let selectedSyntaxCode = 'BIMBD_CF';
+
+        function selectAfterPartyOption(code, label) {
+            selectedSyntaxCode = `BIMBD_${code}`;
+
+            document.querySelectorAll('#afterPartyOptions .option-pill').forEach(btn => {
+                if (btn.getAttribute('data-code') === code) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+
+            document.getElementById('syntaxPreview').textContent = selectedSyntaxCode;
+            document.getElementById('modalSyntaxText').textContent = selectedSyntaxCode;
+            document.getElementById('syntaxHelperText').innerHTML = `Selected: <span class="font-semibold text-[#2A3327]">${label}</span> — Click “Copy Code” above and paste it into Messenger!`;
+        }
+
+        function copyMessengerSyntax() {
+            const textToCopy = selectedSyntaxCode || 'BIMBD_CF';
+            const tempInput = document.createElement('textarea');
+            tempInput.value = textToCopy;
+            tempInput.style.position = 'fixed';
+            tempInput.style.left = '-9999px';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                const btn = document.getElementById('copySyntaxBtn');
+                const originalText = btn.textContent;
+                btn.textContent = `Copied! (${textToCopy})`;
+                btn.classList.add('bg-[#4A6B42]');
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('bg-[#4A6B42]');
+                }, 2200);
+            } catch (err) {
+                // Silent fallback
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function toggleHeartDrawer() {
+            document.getElementById('heartDrawer').classList.toggle('open');
+        }
+
+        function finishCelebration() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.65 },
+                    colors: ['#F4C7D0', '#C4CDBE', '#DF856D', '#F6D58E']
+                });
+            }
+            const modal = document.getElementById('finishModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFinishModal() {
+            const modal = document.getElementById('finishModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
